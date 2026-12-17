@@ -6,11 +6,63 @@ An end-to-end analytics backend for Northstar Retail, a fictional online retaile
 
 This is an independent portfolio project built on a public, historical dataset. It is not client work.
 
-> **Status:** in progress. Setup instructions, architecture and screenshots will be added as the project is completed.
+> **Status:** in progress. Architecture, data loading and screenshots will be added as the project is completed.
 
 ## Stack
 
 Python 3.12 (uv) · PostgreSQL 16 · Docker Compose · dbt Core · Streamlit · Power BI · pytest · Ruff
+
+## Getting started
+
+**Prerequisites:** [Git](https://git-scm.com/), [Docker](https://docs.docker.com/get-docker/) with Compose, and [uv](https://docs.astral.sh/uv/).
+
+1. Clone the repository and enter the folder:
+
+   ```bash
+   git clone https://github.com/josedorazio/northstar-retail-analytics.git
+   cd northstar-retail-analytics
+   ```
+
+2. Create your local configuration and set your own database password in `.env` (the file is git-ignored):
+
+   ```bash
+   cp .env.example .env        # PowerShell: Copy-Item .env.example .env
+   ```
+
+3. Start PostgreSQL and wait until it reports `healthy`:
+
+   ```bash
+   docker compose up -d
+   docker compose ps
+   ```
+
+4. Install the Python environment and the Git hooks:
+
+   ```bash
+   uv sync
+   uv run pre-commit install
+   ```
+
+5. Check the database connection. It should print `Connection OK` followed by the PostgreSQL version:
+
+   ```bash
+   uv run python src/ingestion/check_connection.py
+   ```
+
+**Useful commands**
+
+| Goal | Command |
+|---|---|
+| Stop the database (data is kept) | `docker compose down` |
+| Stop it and delete its data | `docker compose down -v` |
+| Show database logs | `docker compose logs postgres` |
+| Lint and format | `uv run ruff check` and `uv run ruff format` |
+
+**Troubleshooting**
+
+- `set POSTGRES_PASSWORD in .env`: you skipped step 2.
+- `connection refused`: the container is not running or `POSTGRES_PORT` in `.env` does not match. Run `docker compose ps`.
+- `password authentication failed`: the password in `.env` differs from the one the database was first created with. Run `docker compose down -v`, then `docker compose up -d` (this deletes the data).
 
 ## Data Licence & Attribution
 
