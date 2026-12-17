@@ -1,0 +1,17 @@
+[project]
+name = "business-analytics-backend"
+version = "0.1.0"
+description = "Analytics backend for a fictional online retailer: PostgreSQL data model, SQL transformations, FastAPI metrics API and Streamlit dashboard."
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "psycopg[binary]>=3.3.10",
+    "python-dotenv>=1.2.4",
+]
+
+[dependency-groups]
+dev = [
+    "pre-commit>=4.7.0",
+    "pytest>=9.2.0",
+    "ruff>=0.17.6",
+]
