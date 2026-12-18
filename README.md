@@ -6,7 +6,7 @@ An end-to-end analytics backend for Northstar Retail, a fictional online retaile
 
 This is an independent portfolio project built on a public, historical dataset. It is not client work.
 
-> **Status:** in progress. Architecture, data loading and screenshots will be added as the project is completed.
+> **Status:** in progress. Raw data loading works; architecture, models and screenshots will be added as the project is completed.
 
 ## Stack
 
@@ -49,6 +49,16 @@ Python 3.12 (uv) · PostgreSQL 16 · Docker Compose · dbt Core · Streamlit · 
    uv run python src/ingestion/check_connection.py
    ```
 
+6. Download the dataset. Get the ZIP from the [UCI Online Retail page](https://archive.ics.uci.edu/dataset/352/online+retail), extract it, and save the file as `data/Online Retail.xlsx` (create the `data` folder; it is git-ignored).
+
+7. Load the data into `raw.raw_online_retail`. Reading the Excel file can take a few minutes. It should print `Loaded 541909 rows`:
+
+   ```bash
+   uv run python src/ingestion/load_dataset.py
+   ```
+
+   Running it again replaces the rows, so it never duplicates them.
+
 **Useful commands**
 
 | Goal | Command |
@@ -56,13 +66,14 @@ Python 3.12 (uv) · PostgreSQL 16 · Docker Compose · dbt Core · Streamlit · 
 | Stop the database (data is kept) | `docker compose down` |
 | Stop it and delete its data | `docker compose down -v` |
 | Show database logs | `docker compose logs postgres` |
+| Run the tests (database must be running) | `uv run pytest` |
 | Lint and format | `uv run ruff check` and `uv run ruff format` |
 
 **Troubleshooting**
 
 - `set POSTGRES_PASSWORD in .env`: you skipped step 2.
 - `connection refused`: the container is not running or `POSTGRES_PORT` in `.env` does not match. Run `docker compose ps`.
-- `password authentication failed`: the password in `.env` differs from the one the database was first created with. Run `docker compose down -v`, then `docker compose up -d` (this deletes the data).
+- `password authentication failed`: first check that no other PostgreSQL is using the port (a local installation usually takes 5432). If one is, set `POSTGRES_PORT=5433` in `.env` and run `docker compose up -d`. Otherwise the password in `.env` differs from the one the database was first created with: run `docker compose down -v`, then `docker compose up -d` (this deletes the data).
 
 ## Data Licence & Attribution
 
