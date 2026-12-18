@@ -46,19 +46,19 @@ As read by `pandas.read_excel`.
 
 ### 1. Invoice numbers are not all numeric
 - 9,288 lines start with `C` (cancellations), on 3,836 distinct invoices. All of them have `Quantity` < 0; none are positive.
-- 3 lines start with `A`. Their meaning is [to be confirmed] (not inspected yet).
+- 3 lines start with `A`: bad-debt adjustments (see "Data questions answered").
 - Everything else is numeric.
 
 ### 2. Negative quantities are not only cancellations
 - `Quantity` < 0 on 10,624 lines: 9,288 on `C` invoices, **1,336 on non-`C` invoices**.
-- Those 1,336 lines are not explained by the `C` prefix. What they are (stock adjustments, write-offs, other) is [to be confirmed]; inspect them before deciding the rule in M3.
+- Those 1,336 lines are not explained by the `C` prefix. They look like stock adjustments (see "Data questions answered").
 - No line has `Quantity` = 0.
 - Range: -80,995 to 80,995. The two extremes are the same size, which suggests an order and its cancellation [to be confirmed].
 
 ### 3. Prices
 - `UnitPrice` = 0 on 2,515 lines; < 0 on 2 lines (minimum -11,062.06).
 - Maximum is 38,970.00. Median is 2.08, so this is a very long tail; check what the large values are before treating them as errors.
-- What the zero-price lines are (free items, samples, data errors) is [to be confirmed].
+- What the zero-price and negative-price lines are: see "Data questions answered".
 
 ### 4. Duplicates
 - 5,268 lines are an exact copy of an earlier line; 10,147 lines belong to some duplicate group.
@@ -101,18 +101,98 @@ These lines are in the revenue totals unless a rule excludes them. This is a met
 
 ## Implications for the raw table
 
-Proposed, for the M2 decision. Raw stays raw, so these only affect how the table is shaped, not what is in it.
+Decided on 2026-12-18 and applied in `src/ingestion/create_raw.sql`. Raw stays raw, so these only affect how the table is shaped, not what is in it.
 
 - **Row identifier:** create one at load time (1-based row position in the file). Needed because 5,268 lines are exact duplicates.
 - **Lineage columns:** `source_file` and `loaded_at`.
 - **Text vs typed:** `InvoiceNo` and `StockCode` must be `TEXT` (they contain letters). `CustomerID` should not be stored as `123.0`; store it without the decimal. Keep nulls as nulls.
 - **Not done in raw:** removing duplicates, dropping `C` or special-code lines, fixing prices or descriptions, imputing customers.
 
+## Load results
+
+Loaded on 2026-12-18 into `raw.raw_online_retail` with `uv run python src/ingestion/load_dataset.py` (truncate and `COPY` in one transaction).
+
+| Check on the loaded table | Result | Matches profile |
+|---|---|---|
+| Rows | 541,909 | Yes |
+| Null `customer_id` | 135,080 | Yes |
+| Null `description` | 1,454 | Yes |
+| Negative `quantity` | 10,624 | Yes |
+| `C` invoice lines | 9,288 | Yes |
+| `unit_price` = 0 / < 0 | 2,515 / 2 | Yes |
+| First / last `invoice_date` | 2010-12-01 08:26 / 2011-12-09 12:50 | Yes |
+
+- **Reconciliation baseline:** `SUM(quantity * unit_price)` over all raw lines is 9,747,747.934, with nothing excluded. Later layers must explain every difference from this figure.
+- **Re-runs:** a second load leaves 541,909 rows. `tests/test_load.py` covers this.
+- **Duration:** about 45 seconds end to end on the development machine, including reading the Excel file.
+
+## Data questions answered (2026-12-18)
+
+Queried on the loaded table. Each rule is applied in M3 staging; nothing is changed in raw, and lines are flagged, not deleted.
+
+### A. Negative quantities outside `C` invoices
+
+```sql
+SELECT COUNT(*) FROM raw.raw_online_retail
+WHERE quantity < 0 AND invoice_no NOT ILIKE 'c%';
+
+SELECT description, COUNT(*), SUM(quantity)
+FROM raw.raw_online_retail
+WHERE quantity < 0 AND invoice_no NOT ILIKE 'c%'
+GROUP BY description ORDER BY 2 DESC;
+```
+
+1,336 lines (-206,957 units). All have price 0 and no customer; 862 have no description. The others say things like `check`, `damaged`, `thrown away` or `missing`.
+
+**Reading:** stock adjustments, not sales or customer returns. **Rule:** flag as stock adjustment and exclude from units sold and returns. Revenue is unaffected (0).
+
+### B. `A` invoices
+
+```sql
+SELECT * FROM raw.raw_online_retail WHERE invoice_no ILIKE 'a%';
+```
+
+Three lines, stock code `B`, "Adjust bad debt", no customer: one of +11,062.06 and two of -11,062.06 (net -11,062.06).
+
+**Rule:** accounting adjustment; exclude from sales metrics.
+
+### C. Zero and negative prices
+
+```sql
+SELECT * FROM raw.raw_online_retail WHERE unit_price <= 0;
+```
+
+| Price | Quantity | Lines | What it is |
+|---|---|---|---|
+| Negative | Positive | 2 | The two negative bad-debt lines above |
+| Zero | Negative | 1,336 | The stock adjustments above |
+| Zero | Positive | 1,179 | No revenue; 1,139 have no customer. Cause not known |
+
+**Rule:** zero-price lines add no revenue; exclude them from units sold and order counts.
+
+### D. Special stock codes
+
+```sql
+SELECT stock_code, COUNT(*) AS lines,
+       COUNT(*) FILTER (WHERE quantity < 0) AS negative_lines,
+       ROUND(SUM(quantity * unit_price), 2) AS value,
+       MODE() WITHIN GROUP (ORDER BY description) AS description
+FROM raw.raw_online_retail
+WHERE stock_code !~ '^[0-9]{5}[A-Za-z]*$'
+GROUP BY stock_code ORDER BY lines DESC;
+```
+
+| Group | Codes | Net value | Rule |
+|---|---|---|---|
+| Products and vouchers | `DCGS...`, `gift_0001_..`, `PADS` | +1,084.26 | Sales (price > 0) |
+| Shipping charged to customers | `POST`, `DOT`, `C2` | +279,462.12 | Report as shipping revenue, outside gross and net sales and AOV; total revenue = net sales + shipping |
+| Discounts | `D` | -5,696.22 | Reduce net sales |
+| Manual entries | `M`, `m` | -68,671.64 | Follow the sign. 244 `C` lines (-146,784.46) are returns; 328 positive lines (+78,112.82) are sales, kept out of product rankings |
+| Fees, commissions, samples, bad debt | `AMAZONFEE`, `BANK CHARGES`, `CRUK`, `S`, `B` | -250,741.02 | Not sales: exclude |
+
 ## Open questions for M3 (staging and metrics)
 
-1. What is the rule for the 1,336 negative-quantity lines on non-`C` invoices?
-2. Are zero-price lines revenue? Are special codes (`POST`, `M`, `D`, ...) revenue?
-3. Are exact duplicates removed, flagged or kept?
-4. Which `Description` wins when a stock code has several?
-5. Is a line without `CustomerID` a customer for "repeat customers"?
-6. Where is revenue rounded?
+1. Are exact duplicates removed, flagged or kept?
+2. Which `Description` wins when a stock code has several?
+3. Is a line without `CustomerID` a customer for "repeat customers"?
+4. Where is revenue rounded?
