@@ -18,7 +18,13 @@ renamed as (
         unit_price as unit_price_gbp,
         customer_id,
         country,
-        ingested_at
+        ingested_at,
+        -- Exact copy of an earlier line. The first one stays false.
+        row_number() over (
+            partition by invoice_no, stock_code, description, quantity,
+                invoice_date, unit_price, customer_id, country
+            order by source_file, source_row_id
+        ) > 1 as is_duplicate
     from source
 
 ),
@@ -36,7 +42,8 @@ cleaned as (
         quantity * unit_price_gbp as line_amount_gbp,
         customer_id,
         nullif(trim(country), '') as country,
-        ingested_at
+        ingested_at,
+        is_duplicate
     from renamed
 ),
 
