@@ -62,6 +62,7 @@ As read by `pandas.read_excel`.
 
 ### 4. Duplicates
 - 5,268 lines are an exact copy of an earlier line; 10,147 lines belong to some duplicate group.
+- **Rule (2026-12-18):** extra copies are flagged `is_duplicate` in staging and left out of `fact_sales`. Raw keeps them.
 - All 8 columns are identical, so no combination of source columns identifies a row. A source row identifier has to be created at load time.
 - Whether these are real repeated scans or load errors cannot be known from the file. Raw keeps them; staging decides.
 
@@ -104,7 +105,7 @@ These lines are in the revenue totals unless a rule excludes them. This is a met
 Decided on 2026-12-18 and applied in `src/ingestion/create_raw.sql`. Raw stays raw, so these only affect how the table is shaped, not what is in it.
 
 - **Row identifier:** create one at load time (1-based row position in the file). Needed because 5,268 lines are exact duplicates.
-- **Lineage columns:** `source_file` and `loaded_at`.
+- **Lineage columns:** `source_file` and `ingested_at`.
 - **Text vs typed:** `InvoiceNo` and `StockCode` must be `TEXT` (they contain letters). `CustomerID` should not be stored as `123.0`; store it without the decimal. Keep nulls as nulls.
 - **Not done in raw:** removing duplicates, dropping `C` or special-code lines, fixing prices or descriptions, imputing customers.
 
@@ -192,7 +193,4 @@ GROUP BY stock_code ORDER BY lines DESC;
 
 ## Open questions for M3 (staging and metrics)
 
-1. Are exact duplicates removed, flagged or kept?
-2. Which `Description` wins when a stock code has several?
-3. Is a line without `CustomerID` a customer for "repeat customers"?
-4. Where is revenue rounded?
+Answered on 2026-12-18 in [metric_definitions.md](metric_definitions.md).

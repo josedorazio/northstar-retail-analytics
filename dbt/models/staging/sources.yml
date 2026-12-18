@@ -1,0 +1,10 @@
+# Tables that dbt reads but does not build.
+version: 2
+
+sources:
+  - name: raw          # how models refer to it: source('raw', ...)
+    schema: raw        # schema in PostgreSQL
+    description: Raw data loaded from the Excel file by src/ingestion/load_dataset.py.
+    tables:
+      - name: raw_online_retail
+        description: One row per source line, not cleaned.

@@ -6,7 +6,7 @@ An end-to-end analytics backend for Northstar Retail, a fictional online retaile
 
 This is an independent portfolio project built on a public, historical dataset. It is not client work.
 
-> **Status:** in progress. Raw data loading works; architecture, models and screenshots will be added as the project is completed.
+> **Status:** in progress. Data loading and the dbt models work; dashboards, diagrams and screenshots will be added as the project is completed.
 
 ## Stack
 
@@ -59,6 +59,24 @@ Python 3.12 (uv) · PostgreSQL 16 · Docker Compose · dbt Core · Streamlit · 
 
    Running it again replaces the rows, so it never duplicates them.
 
+8. Build and test the dbt models in the `analytics` schema. It should end with `PASS=13` and `ERROR=0`:
+
+   ```bash
+   uv run --env-file .env dbt build --project-dir dbt --profiles-dir dbt
+   ```
+
+## Data model
+
+| Model | One row is |
+|---|---|
+| `stg_retail_transactions` | One source line, cleaned and flagged |
+| `dim_date` | One day |
+| `dim_product` | One stock code |
+| `dim_customer` | One customer, plus one row for unidentified sales |
+| `fact_sales` | One source line, exact duplicates removed |
+
+Metrics are defined in [docs/metric_definitions.md](docs/metric_definitions.md), and the data findings behind them in [docs/data_profile.md](docs/data_profile.md).
+
 **Useful commands**
 
 | Goal | Command |
@@ -80,5 +98,5 @@ Python 3.12 (uv) · PostgreSQL 16 · Docker Compose · dbt Core · Streamlit · 
 This project uses the [Online Retail](https://archive.ics.uci.edu/dataset/352/online+retail) dataset from the UCI Machine Learning Repository, licensed under [Creative Commons Attribution 4.0 International (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/). The raw file is not included in this repository.
 
 - **Creator:** Dr. Daqing Chen, School of Engineering, London South Bank University
-- **Modifications:** none yet. Cleaning and modelling steps will be documented as they are applied.
+- **Modifications:** the data is changed after loading; the raw table keeps it as published. Text is trimmed, stock codes are upper-cased, columns are renamed, and line amounts, flags and categories are added. Product descriptions are reduced to one per stock code and customers to their latest country. 5,268 exact duplicate lines are left out of `fact_sales`. Details in [docs/metric_definitions.md](docs/metric_definitions.md).
 - **Citation:** Chen, D. (2015). *Online Retail* [Dataset]. UCI Machine Learning Repository. https://doi.org/10.24432/C5BW33
