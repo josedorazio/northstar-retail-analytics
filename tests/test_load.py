@@ -40,6 +40,21 @@ def sample() -> pd.DataFrame:
 
 
 def test_second_load_does_not_duplicate_rows(conn, sample):
+    """Loading the same data twice leaves one copy of it (idempotency).
+
+    Input: three source rows, two of them identical, one without customer
+    and description. They are loaded twice into raw.raw_online_retail.
+
+    Expected output: three rows, not six.
+
+        source_row_id | customer_id | description missing | unit_price
+        1             | 17850       | False               | 2.55
+        2             | 17850       | False               | 2.55
+        3             | NULL        | True                | 2.55
+
+    This also shows that identical source lines are both kept, missing
+    values arrive as NULL and the price is not rounded.
+    """
     create_table(conn)
 
     load_raw(conn, sample)
