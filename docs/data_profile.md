@@ -104,7 +104,7 @@ These lines are in the revenue totals unless a rule excludes them. This is a met
 Decided on 2026-12-18 and applied in `src/ingestion/create_raw.sql`. Raw stays raw, so these only affect how the table is shaped, not what is in it.
 
 - **Row identifier:** create one at load time (1-based row position in the file). Needed because 5,268 lines are exact duplicates.
-- **Lineage columns:** `source_file` and `loaded_at`.
+- **Lineage columns:** `source_file` and `ingested_at`.
 - **Text vs typed:** `InvoiceNo` and `StockCode` must be `TEXT` (they contain letters). `CustomerID` should not be stored as `123.0`; store it without the decimal. Keep nulls as nulls.
 - **Not done in raw:** removing duplicates, dropping `C` or special-code lines, fixing prices or descriptions, imputing customers.
 
