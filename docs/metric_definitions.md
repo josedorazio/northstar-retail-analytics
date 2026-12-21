@@ -55,3 +55,21 @@ Figures are for the whole dataset, with no filters.
 | Plus `non_sale` lines | -250,731.28 |
 | Plus exact duplicate lines | 21,740.98 |
 | `SUM(quantity * unit_price)` over `raw.raw_online_retail` | 9,747,747.93 |
+
+## How these are checked
+
+`dbt build` runs these tests from `dbt/tests/` on every build:
+
+| Test | What must hold |
+|---|---|
+| `assert_row_counts_reconcile_to_raw` | Raw rows = `fact_sales` rows + excluded duplicate rows |
+| `assert_revenue_reconciles_to_raw` | Raw total = `fact_sales` total + excluded duplicate total |
+| `assert_returns_are_negative_cancellations` | Every return is a cancellation with a negative amount |
+| `assert_cancellation_are_not_positive` | No cancellation has a positive quantity |
+| `assert_stock_adjustments_have_no_price` | Every stock adjustment has a unit price of 0 |
+| `assert_net_sales_matches_definition` | Net sales is 9,697,276.11 (within 0.01) |
+| `assert_orders_match_definition` | Orders are 19,865 |
+
+The marts also have `unique`, `not_null` and `relationships` tests on their keys.
+
+Net sales and orders are checked by tests. The other metric values were last compared with `fact_sales` by hand on 2026-12-21.
