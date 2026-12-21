@@ -1,0 +1,48 @@
+version: 2
+
+models:
+  - name: dim_date
+    description: Date dimension
+    columns:
+      - name: date_key
+        data_tests:
+          - not_null
+          - unique
+  - name: dim_product
+    description: Product dimension
+    columns:
+      - name: product_key
+        data_tests:
+          - not_null
+          - unique
+  - name: dim_customer
+    description: Customer dimension
+    columns:
+      - name: customer_key
+        data_tests:
+          - not_null
+          - unique
+  - name: fact_sales
+    description: Fact sales
+    columns:
+      - name: date_key
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_date')
+                field: date_key
+      - name: product_key
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_product')
+                field: product_key
+      - name: customer_key
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_customer')
+                field: customer_key
