@@ -42,6 +42,12 @@ flowchart LR
 
 PostgreSQL holds the `raw` and `analytics` schemas. Cleaning rules live in dbt; both dashboards read only the analytics tables.
 
+### Lineage
+
+The graph from `dbt docs`, from the raw table through staging to the analytics tables and the tests that check them:
+
+![dbt lineage graph](docs/dbt-dag.png)
+
 ## Stack
 
 Python 3.12 (uv) · PostgreSQL 16 · Docker Compose · dbt Core · Streamlit · Power BI · pytest · Ruff
