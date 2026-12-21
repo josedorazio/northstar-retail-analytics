@@ -1,0 +1,33 @@
+# Column tests for the staging model. Expected result: every test passes.
+version: 2
+
+models:
+  - name: stg_retail_transactions
+    description: One row per source line, renamed, cleaned and flagged. Nothing filtered.
+    columns:
+      - name: source_file
+        data_tests:
+          - not_null
+      - name: source_row_id
+        data_tests:
+          - not_null
+      - name: invoice_no
+        data_tests:
+          - not_null
+      - name: stock_code
+        data_tests:
+          - not_null
+      - name: quantity
+        data_tests:
+          - not_null
+      - name: unit_price_gbp
+        data_tests:
+          - not_null
+      - name: line_amount_gbp
+        data_tests:
+          - not_null
+      - name: line_category
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['product', 'shipping', 'manual', 'non_sale', 'discount']

@@ -1,12 +1,17 @@
 [project]
-name = "business-analytics-backend"
+name = "northstar-retail-analytics"
 version = "0.1.0"
-description = "Analytics backend for a fictional online retailer: PostgreSQL data model, SQL transformations, FastAPI metrics API and Streamlit dashboard."
+description = "PostgreSQL + dbt sales modelling with Streamlit and Power BI dashboards for a fictional online retailer."
 readme = "README.md"
 requires-python = ">=3.12"
 dependencies = [
+    "dbt-postgres>=1.11.0",
+    "openpyxl>=3.1.5",
+    "pandas>=3.1.2",
     "psycopg[binary]>=3.3.10",
     "python-dotenv>=1.2.4",
+    "streamlit>=1.68.0",
+    "ucimlrepo>=0.0.7",
 ]
 
 [dependency-groups]
@@ -15,3 +20,7 @@ dev = [
     "pytest>=9.2.0",
     "ruff>=0.17.6",
 ]
+
+[tool.pytest.ini_options]
+pythonpath = ["src/ingestion", "src/dashboard"]
+testpaths = ["tests"]
