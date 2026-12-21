@@ -6,7 +6,7 @@ An end-to-end analytics backend for Northstar Retail, a fictional online retaile
 
 This is an independent portfolio project built on a public, historical dataset. It is not client work.
 
-> **Status:** in progress. Data loading and the dbt models work; dashboards, diagrams and screenshots will be added as the project is completed.
+> **Status:** in progress. Data loading, the dbt models and both dashboards work; diagrams and screenshots will be added as the project is completed.
 
 ## Stack
 
@@ -64,6 +64,14 @@ Python 3.12 (uv) · PostgreSQL 16 · Docker Compose · dbt Core · Streamlit · 
    ```bash
    uv run --env-file .env dbt build --project-dir dbt --profiles-dir dbt
    ```
+
+9. Open the Streamlit dashboard at <http://localhost:8501>:
+
+   ```bash
+   uv run streamlit run src/dashboard/app.py
+   ```
+
+   The Power BI report is in `powerbi/`; it needs Power BI Desktop and the same database.
 
 ## Data model
 
