@@ -6,8 +6,14 @@ agate==1.9.1
     #   dbt-common
     #   dbt-core
     #   dbt-postgres
+altair==6.4.0
+    # via streamlit
 annotated-types==0.8.0
     # via pydantic
+anyio==4.16.0
+    # via
+    #   starlette
+    #   streamlit
 attrs==26.1.0
     # via
     #   jsonschema
@@ -21,7 +27,10 @@ certifi==2026.11.20
 charset-normalizer==3.5.3
     # via requests
 click==8.5.1
-    # via dbt-core
+    # via
+    #   dbt-core
+    #   streamlit
+    #   uvicorn
 colorama==0.4.6
     # via dbt-common
 daff==1.4.2
@@ -52,21 +61,30 @@ deepdiff==8.6.2
     # via dbt-common
 et-xmlfile==2.0.0
     # via openpyxl
+h11==0.16.0
+    # via uvicorn
 idna==3.22
-    # via requests
+    # via
+    #   anyio
+    #   requests
 importlib-metadata==10.2.0
     # via metricflow
 isodate==0.7.2
     # via
     #   agate
     #   dbt-common
+itsdangerous==2.2.0
+    # via streamlit
 jinja2==3.1.6
     # via
+    #   altair
     #   dbt-common
     #   dbt-core
     #   metricflow
+    #   pydeck
 jsonschema==4.26.0
     # via
+    #   altair
     #   dbt-common
     #   dbt-core
     #   metricflow
@@ -89,10 +107,15 @@ more-itertools==10.8.0
     # via metricflow
 msgpack==1.2.4
     # via mashumaro
+narwhals==2.31.0
+    # via altair
 networkx==3.7
     # via dbt-core
 numpy==2.5.5
-    # via pandas
+    # via
+    #   pandas
+    #   pydeck
+    #   streamlit
 openpyxl==3.1.5
     # via northstar-retail-analytics
 opentelemetry-api==1.46.2
@@ -102,10 +125,14 @@ opentelemetry-api==1.46.2
 orderly-set==5.5.0
     # via deepdiff
 packaging==26.4
-    # via dbt-core
+    # via
+    #   altair
+    #   dbt-core
+    #   streamlit
 pandas==3.1.2
     # via
     #   northstar-retail-analytics
+    #   streamlit
     #   ucimlrepo
 parsedatetime==2.6
     # via agate
@@ -113,24 +140,31 @@ pathspec==1.0.4
     # via
     #   dbt-common
     #   dbt-core
+pillow==13.0.0
+    # via streamlit
 protobuf==6.33.6
     # via
     #   dbt-adapters
     #   dbt-common
     #   dbt-core
     #   dbt-protos
+    #   streamlit
 psycopg==3.3.10
     # via northstar-retail-analytics
 psycopg-binary==3.3.10 ; implementation_name != 'pypy'
     # via psycopg
 psycopg2-binary==2.9.13
     # via dbt-postgres
+pyarrow==26.0.1
+    # via streamlit
 pydantic==2.14.4
     # via
     #   dbt-core
     #   metricflow
 pydantic-core==2.50.5
     # via pydantic
+pydeck==0.9.4
+    # via streamlit
 python-dateutil==2.9.0.post0
     # via
     #   dbt-common
@@ -140,6 +174,8 @@ python-dotenv==1.2.4
     # via
     #   dbt-core
     #   northstar-retail-analytics
+python-multipart==0.0.37
+    # via streamlit
 python-slugify==9.2.1
     # via agate
 pytimeparse==1.1.10
@@ -164,6 +200,7 @@ requests==2.34.2
     #   dbt-common
     #   dbt-core
     #   snowplow-tracker
+    #   streamlit
 rpds-py==2026.9.1
     # via
     #   jsonschema
@@ -176,12 +213,18 @@ sqlglot==30.41.0
     # via metricflow
 sqlparse==0.6.1
     # via dbt-core
+starlette==1.11.2
+    # via streamlit
+streamlit==1.68.0
+    # via northstar-retail-analytics
 tabulate==0.10.0
     # via metricflow
 text-unidecode==1.3
     # via python-slugify
 typing-extensions==4.16.0
     # via
+    #   altair
+    #   anyio
     #   dbt-adapters
     #   dbt-common
     #   dbt-core
@@ -193,6 +236,8 @@ typing-extensions==4.16.0
     #   pydantic-core
     #   referencing
     #   snowplow-tracker
+    #   starlette
+    #   streamlit
     #   typing-inspection
 typing-inspection==0.4.5
     # via pydantic
@@ -205,5 +250,11 @@ ucimlrepo==0.0.7
     # via northstar-retail-analytics
 urllib3==2.8.1
     # via requests
+uvicorn==0.58.0
+    # via streamlit
+watchdog==7.1.1 ; sys_platform != 'darwin'
+    # via streamlit
+websockets==17.4
+    # via streamlit
 zipp==4.1.2
     # via importlib-metadata

@@ -29,6 +29,9 @@ Figures are for the whole dataset, with no filters.
 | Units sold | Sum of `quantity` over sale lines with `line_category = 'product'` | 5,561,420 |
 | Customers | Distinct identified customers with at least one sale line | 4,337 |
 | Repeat customers | Identified customers with more than one order | 2,836 (65.39%) |
+| New customers | Identified customers with exactly one order | 1,501 (34.61%) |
+
+With date or country filters, orders are counted inside the filtered lines only. So a "new" customer has one order in the selection, which is not necessarily their first ever.
 
 ## Rules for edge cases
 
