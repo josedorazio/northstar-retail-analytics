@@ -59,7 +59,7 @@ Python 3.12 (uv) · PostgreSQL 16 · Docker Compose · dbt Core · Streamlit · 
 
    Running it again replaces the rows, so it never duplicates them.
 
-8. Build and test the dbt models in the `analytics` schema. It should end with `PASS=13` and `ERROR=0`:
+8. Build and test the dbt models in the `analytics` schema. It should end with `PASS=32` and `ERROR=0`:
 
    ```bash
    uv run --env-file .env dbt build --project-dir dbt --profiles-dir dbt

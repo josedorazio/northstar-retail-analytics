@@ -67,7 +67,9 @@ Figures are for the whole dataset, with no filters.
 | `assert_returns_are_negative_cancellations` | Every return is a cancellation with a negative amount |
 | `assert_cancellation_are_not_positive` | No cancellation has a positive quantity |
 | `assert_stock_adjustments_have_no_price` | Every stock adjustment has a unit price of 0 |
+| `assert_net_sales_matches_definition` | Net sales is 9,697,276.11 (within 0.01) |
+| `assert_orders_match_definition` | Orders are 19,865 |
 
 The marts also have `unique`, `not_null` and `relationships` tests on their keys.
 
-The metric values in the table above were last compared with `fact_sales` by hand on 2026-12-21. No test checks them yet.
+Net sales and orders are checked by tests. The other metric values were last compared with `fact_sales` by hand on 2026-12-21.
