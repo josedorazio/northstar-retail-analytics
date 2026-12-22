@@ -1,6 +1,6 @@
 # Northstar Retail Analytics
 
-PostgreSQL + dbt sales modelling with Streamlit & Power BI dashboards.
+Turning messy sales records into dashboards whose numbers agree — PostgreSQL + dbt modelling, shown in Power BI and Streamlit.
 
 This is an independent portfolio project built on a public, historical dataset. Northstar Retail is a fictional online retailer. It is not client work.
 
@@ -19,15 +19,21 @@ This project turns that file into tested metrics with one written definition eac
 
 ## Dashboards
 
-### Streamlit
+Both dashboards read the same tested tables, so they always show the same numbers.
 
-![Streamlit sales overview](docs/screenshots/streamlit.png)
+### Power BI — what managers see
 
-### Power BI
+Sales, orders and repeat customers at a glance.
 
 ![Power BI sales overview](docs/screenshots/power_bi.png)
 
 [PDF export](powerbi/northstar-retail-analytics-pbi.pdf) · [Report file](powerbi/northstar-retail-analytics-pbi.pbix)
+
+### Streamlit — the same numbers, interactive
+
+Filter by date or country; the figures stay consistent with Power BI.
+
+![Streamlit sales overview](docs/screenshots/streamlit.png)
 
 ## Architecture
 
@@ -203,3 +209,7 @@ This project uses the [Online Retail](https://archive.ics.uci.edu/dataset/352/on
 - **Creator:** Dr. Daqing Chen, School of Engineering, London South Bank University
 - **Modifications:** the data is changed after loading; the raw table keeps it as published. Text is trimmed, stock codes are upper-cased, columns are renamed, and line amounts, flags and categories are added. Product descriptions are reduced to one per stock code and customers to their latest country. 5,268 exact duplicate lines are left out of `fact_sales`. Details in [docs/metric_definitions.md](docs/metric_definitions.md).
 - **Citation:** Chen, D. (2015). *Online Retail* [Dataset]. UCI Machine Learning Repository. https://doi.org/10.24432/C5BW33
+
+## About the author
+
+Built by Jose D'Orazio, analytics engineer (master's in Big Data, Data Science & AI). I help teams whose reports disagree: find why, fix the causes, and add checks so the numbers stay matched. More at [josedorazio.com](https://josedorazio.com).
